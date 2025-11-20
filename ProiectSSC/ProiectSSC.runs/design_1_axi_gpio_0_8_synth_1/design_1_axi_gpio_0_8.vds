@@ -1,0 +1,34 @@
+#-----------------------------------------------------------
+# Vivado v2024.1 (64-bit)
+# SW Build 5076996 on Wed May 22 18:37:14 MDT 2024
+# IP Build 5075265 on Wed May 22 21:45:21 MDT 2024
+# SharedData Build 5076995 on Wed May 22 18:29:18 MDT 2024
+# Start of session at: Wed Nov 12 15:25:57 2025
+# Process ID: 7620
+# Current directory: C:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.runs/design_1_axi_gpio_0_8_synth_1
+# Command line: vivado.exe -log design_1_axi_gpio_0_8.vds -product Vivado -mode batch -messageDb vivado.pb -notrace -source design_1_axi_gpio_0_8.tcl
+# Log file: C:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.runs/design_1_axi_gpio_0_8_synth_1/design_1_axi_gpio_0_8.vds
+# Journal file: C:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.runs/design_1_axi_gpio_0_8_synth_1\vivado.jou
+# Running On        :DESKTOP-PDH10I2
+# Platform          :Windows Server 2016 or Windows 10
+# Operating System  :26200
+# Processor Detail  :AMD Ryzen 7 5800H with Radeon Graphics         
+# CPU Frequency     :3194 MHz
+# CPU Physical cores:8
+# CPU Logical cores :16
+# Host memory       :33719 MB
+# Swap memory       :2147 MB
+# Total Virtual     :35866 MB
+# Available Virtual :8388 MB
+#-----------------------------------------------------------
+source design_1_axi_gpio_0_8.tcl -notrace
+create_project: Time (s): cpu = 00:00:17 ; elapsed = 00:00:20 . Memory (MB): peak = 529.965 ; gain = 200.617
+INFO: [IP_Flow 19-6924] IPCACHE: Running cache check for IP inst: design_1_axi_gpio_0_8
+INFO: [IP_Flow 19-6922] IPCACHE: Exporting cached entry 7ad83718cbbc8f15 to dir: C:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.runs/design_1_axi_gpio_0_8_synth_1
+INFO: [IP_Flow 19-6928] IPCACHE: copied cached file c:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.cache/ip/2024.1/7/a/7ad83718cbbc8f15/design_1_axi_gpio_0_7.dcp to C:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.runs/design_1_axi_gpio_0_8_synth_1/design_1_axi_gpio_0_8.dcp.
+INFO: [IP_Flow 19-6928] IPCACHE: copied cached file c:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.cache/ip/2024.1/7/a/7ad83718cbbc8f15/design_1_axi_gpio_0_7_sim_netlist.v to C:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.runs/design_1_axi_gpio_0_8_synth_1/design_1_axi_gpio_0_8_sim_netlist.v.
+INFO: [IP_Flow 19-6928] IPCACHE: copied cached file c:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.cache/ip/2024.1/7/a/7ad83718cbbc8f15/design_1_axi_gpio_0_7_sim_netlist.vhdl to C:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.runs/design_1_axi_gpio_0_8_synth_1/design_1_axi_gpio_0_8_sim_netlist.vhdl.
+INFO: [IP_Flow 19-6928] IPCACHE: copied cached file c:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.cache/ip/2024.1/7/a/7ad83718cbbc8f15/design_1_axi_gpio_0_7_stub.v to C:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.runs/design_1_axi_gpio_0_8_synth_1/design_1_axi_gpio_0_8_stub.v.
+INFO: [IP_Flow 19-6928] IPCACHE: copied cached file c:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.cache/ip/2024.1/7/a/7ad83718cbbc8f15/design_1_axi_gpio_0_7_stub.vhdl to C:/Users/Daniel/Desktop/UTCN-An3/Proiect/ProiectSSC/ProiectSSC.runs/design_1_axi_gpio_0_8_synth_1/design_1_axi_gpio_0_8_stub.vhdl.
+INFO: [IP_Flow 19-4838] Using cached IP synthesis design for IP design_1_axi_gpio_0_8, cache-ID = 7ad83718cbbc8f15.
+INFO: [Common 17-206] Exiting Vivado at Wed Nov 12 15:26:27 2025...
