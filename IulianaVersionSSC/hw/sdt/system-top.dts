@@ -39,9 +39,10 @@
 		stdout-path = "serial0:115200n8";
 	};
 	aliases {
-		serial0 = &uart1;
+		serial0 = &uart0;
 		spi0 = &qspi;
-		serial1 = &coresight;
+		serial1 = &uart1;
+		serial2 = &coresight;
 		ethernet0 = &gem0;
 	};
 	cpus_a9: cpus-a9@0 {
@@ -83,6 +84,7 @@
 			      <0xf8f00620 &scuwdt 0xf8f00620 0xe0>, 
 			      <0xe0100000 &sdhci0 0xe0100000 0x1000>, 
 			      <0xf8000000 &slcr 0xf8000000 0x1000>, 
+			      <0xe0000000 &uart0 0xe0000000 0x1000>, 
 			      <0xe0001000 &uart1 0xe0001000 0x1000>, 
 			      <0xe0002000 &usb0 0xe0002000 0x1000>, 
 			      <0xf8007100 &adc 0xf8007100 0x21>;

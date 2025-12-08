@@ -1,3 +1,0 @@
-C:/Users/Daniel/Desktop/UTCN-An3/Proiect/proiect/zynq_fsbl/build/CMakeFiles/fsbl.elf.dir
-C:/Users/Daniel/Desktop/UTCN-An3/Proiect/proiect/zynq_fsbl/build/CMakeFiles/edit_cache.dir
-C:/Users/Daniel/Desktop/UTCN-An3/Proiect/proiect/zynq_fsbl/build/CMakeFiles/rebuild_cache.dir

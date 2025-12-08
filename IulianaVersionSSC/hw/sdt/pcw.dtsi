@@ -163,6 +163,18 @@
 			reg = <0xfc000000 0x1000000>;
 		};
 	};
+	&uart0 {
+		xlnx,rable = <0>;
+		status = "okay";
+		xlnx,clock-freq = <100000000>;
+		xlnx,interconnect-s-axi-masters = "ps7_cortexa9_0.M_AXI_DP , & , ps7_cortexa9_1.M_AXI_DP";
+		xlnx,has-modem = <0>;
+		xlnx,ip-name = "ps7_uart";
+		cts-override;
+		port-number = <0>;
+		xlnx,uart-clk-freq-hz = <100000000>;
+		xlnx,name = "ps7_uart_0";
+	};
 	&uart1 {
 		xlnx,rable = <0>;
 		status = "okay";

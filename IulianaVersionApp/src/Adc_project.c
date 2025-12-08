@@ -3,7 +3,191 @@
 * SPDX-License-Identifier: MIT
 ******************************************************************************/
 
+/******************************************************************************
+* Copyright (C) 2023 Advanced Micro Devices, Inc. All Rights Reserved.
+* SPDX-License-Identifier: MIT
+******************************************************************************/
 
+#include <stdint.h>
+#include <stdio.h>
+#include "platform.h"
+#include "xil_printf.h"
+#include "xil_types.h"
+#include "xparameters.h"
+#include "xadcps.h"
+#include "xadcps_hw.h"
+#include <unistd.h> 
+#include "xgpio.h"
+#include "xil_exception.h"
+#include "xuartps.h"   // <--- BIBLIOTECA NOUA NECESARA PENTRU UART
+
+// =============================================================
+// DEFINITII SI CONSTANTE
+// =============================================================
+#define XADC_DEVICE_ID 0
+#define LSB_BITS_NOT_USED 4
+#define TEMP_CONV_FACTOR 503.975/4096
+#define TEMP_CONV_TERM -273.15
+#define VOLT_CONV_FACTOR 3.0/4096
+
+#define XADCPS_SEQ_CH_VAUX14 (1 << 30)
+#define XADCPS_SEQ_CH_VAUX7  (1 << 23)
+#define XADCPS_SEQ_CH_VAUX15 (1 << 31)
+#define XADCPS_SEQ_CH_VAUX6  (1 << 22)
+
+// ID-ul pentru UART-ul conectat la ESP32 (EMIO)
+// De obicei este ID 0 daca UART 1 e consola, verifica xparameters.h daca nu merge
+#define UART_ESP_DEVICE_ID  XPAR_XUARTPS_0_DEVICE_ID 
+
+// =============================================================
+// VARIABILE GLOBALE
+// =============================================================
+static XAdcPs_Config *xadc_cfg;
+static XAdcPs xadc_ctl;
+static XUartPs Uart_Ps;   // Instanta driverului UART pentru ESP32
+
+// Instantele GPIO din codul tau original
+XGpio startDvision, inputRst, dividend, divizor, outputDivQ, outputDivR, outputGata;
+
+int main()
+{
+    init_platform();
+
+    int Status; // Folosim int pentru status generic
+    u16 temp, vccint, vccaux, vbram, vccpint, vccpaux, vccpdro;
+    uint16_t factorScalareConstant = 14;
+
+    // ------------------------------------------------------------------
+    // 1. INITIALIZARE GPIO (Codul tau original)
+    // ------------------------------------------------------------------
+    // NOTA: Asigura-te ca XPAR_AXI_GPIO_... sunt definite corect in xparameters.h
+    // Daca ai regenerat bitstream-ul, s-ar putea sa se fi schimbat numele (ex: XPAR_AXI_GPIO_0_BASEADDR)
+    XGpio_Initialize(&startDvision, XPAR_AXI_GPIO_START_BASEADDR);
+    XGpio_Initialize(&inputRst, XPAR_AXI_GPIO_RESETARE_BASEADDR);
+    XGpio_Initialize(&dividend, XPAR_AXI_GPIO_DIVIDEND_BASEADDR);
+    XGpio_Initialize(&divizor, XPAR_AXI_GPIO_DIVISOR_BASEADDR);
+    XGpio_Initialize(&outputDivQ, XPAR_AXI_GPIO_QUOTIENT_BASEADDR);
+    XGpio_Initialize(&outputDivR, XPAR_AXI_GPIO_REMAINDER_BASEADDR);
+    XGpio_Initialize(&outputGata, XPAR_AXI_GPIO_GATA_BASEADDR);
+
+    // Setare directii
+    XGpio_SetDataDirection(&startDvision, 1, 0); // iesire 
+    XGpio_SetDataDirection(&inputRst, 1, 0);     // iesire 
+    XGpio_SetDataDirection(&dividend, 1, 0x000); // iesire
+    XGpio_SetDataDirection(&divizor, 1, 0x000);  // iesire
+    XGpio_SetDataDirection(&outputDivQ, 1, 0xFFF);// intrare (presupun ca e rezultat)
+    XGpio_SetDataDirection(&outputDivR, 1, 0b1111111111111); // intrare
+    XGpio_SetDataDirection(&outputGata, 1, 1);   // intrare
+
+    // ------------------------------------------------------------------
+    // 2. INITIALIZARE XADC (Codul tau original)
+    // ------------------------------------------------------------------
+    xadc_cfg = XAdcPs_LookupConfig(XADC_DEVICE_ID);
+    if(NULL == xadc_cfg) {
+         print("Configuratia XADC a crapat \n\r");
+         return XST_FAILURE;
+    }
+
+    Status = XAdcPs_CfgInitialize(&xadc_ctl, xadc_cfg, xadc_cfg->BaseAddress);
+    if(Status != XST_SUCCESS) {
+         print("Statusul XADC a crapat \n\r");
+         return XST_FAILURE;
+    }
+
+    XAdcPs_SetSequencerMode(&xadc_ctl,XADCPS_SEQ_MODE_CONTINPASS);
+    u32 ChannelMask = XADCPS_SEQ_CH_VAUX14 | XADCPS_SEQ_CH_VAUX7 | XADCPS_SEQ_CH_VAUX15 | XADCPS_SEQ_CH_VAUX6;
+    XAdcPs_SetSeqChEnables(&xadc_ctl, ChannelMask);
+
+    // ------------------------------------------------------------------
+    // 3. INITIALIZARE UART PENTRU ESP32 (NOU)
+    // ------------------------------------------------------------------
+    XUartPs_Config *uart_cfg;
+    uart_cfg = XUartPs_LookupConfig(UART_ESP_DEVICE_ID);
+    if (NULL == uart_cfg) {
+        print("Nu am gasit configuratia UART pentru ESP32!\n\r");
+        return XST_FAILURE;
+    }
+
+    Status = XUartPs_CfgInitialize(&Uart_Ps, uart_cfg, uart_cfg->BaseAddress);
+    if (Status != XST_SUCCESS) {
+        print("Initializarea UART ESP32 a esuat!\n\r");
+        return XST_FAILURE;
+    }
+
+    // Setam Baud Rate la 115200 (TREBUIE sa fie identic in codul Arduino ESP32)
+    XUartPs_SetBaudRate(&Uart_Ps, 115200);
+
+    print("Sistem initializat complet. Incepe bucla principala...\n\r");
+
+    // Buffer pentru string-ul ce va fi trimis la ESP32
+    char buffer_transmisie[50]; 
+
+    while (1) {
+      
+        // --- Citire parametri XADC ---
+        temp = XAdcPs_GetAdcData(&xadc_ctl,XADCPS_CH_TEMP);
+        vccint =  XAdcPs_GetAdcData(&xadc_ctl,XADCPS_CH_VCCINT);
+        vccaux =  XAdcPs_GetAdcData(&xadc_ctl,XADCPS_CH_VCCAUX);
+        
+        // Afisare locala pe consola (Debug PC)
+        // printf("Die temp: %.2f C \n",((float)(temp >> LSB_BITS_NOT_USED)) * TEMP_CONV_FACTOR + TEMP_CONV_TERM);
+
+        // --- Citire Potentiometre ---
+        unsigned long Vaux14Data = XAdcPs_GetAdcData(&xadc_ctl, 30); // Pinul 1 JA
+        unsigned long Vaux7Data  = XAdcPs_GetAdcData(&xadc_ctl, 23);
+        unsigned long Vaux15Data = XAdcPs_GetAdcData(&xadc_ctl, 31);
+        unsigned long Vaux6Data  = XAdcPs_GetAdcData(&xadc_ctl, 22);
+
+        Vaux14Data >>= LSB_BITS_NOT_USED;
+
+        // Afisare pe consola PC
+        printf("Potentiometru (Vaux14): %lu\r\n", Vaux14Data);
+        
+        // -----------------------------------------------------------
+        // PARTEA NOUA: Trimitere date catre ESP32 prin UART
+        // -----------------------------------------------------------
+        // 1. Formatam datele intr-un string (doar numarul + linie noua)
+        //    ESP32 asteapta terminatia '\n' pentru a procesa linia.
+        sprintf(buffer_transmisie, "%lu\n", Vaux14Data);
+
+        // 2. Trimitem string-ul caracter cu caracter
+        //    Folosim strlen pentru a sti cati octeti trimitem
+        XUartPs_Send(&Uart_Ps, (u8*)buffer_transmisie, strlen(buffer_transmisie));
+
+        // -----------------------------------------------------------
+        // Executia algoritmului tau de impartire hardware (Restoring Division)
+        // -----------------------------------------------------------
+        XGpio_DiscreteWrite(&inputRst, 1, 0); 
+        XGpio_DiscreteWrite(&dividend, 1, Vaux14Data); // Impartim valoarea potentiometrului
+        XGpio_DiscreteWrite(&divizor, 1, factorScalareConstant);
+        XGpio_DiscreteWrite(&startDvision, 1, 1);
+      
+        int gataImpartire = 0;
+        // Polling pana termina FPGA-ul calculul
+        do{
+            gataImpartire = XGpio_DiscreteRead(&outputGata, 1);
+        } while(gataImpartire == 0);
+
+        usleep(1000); // Stabilizare semnale
+        
+        int quotient = XGpio_DiscreteRead(&outputDivQ, 1);
+        int remainder = XGpio_DiscreteRead(&outputDivR, 1);
+
+        printf("Rezultat Impartire -> Cat: %d, Rest: %d \n", quotient, remainder);
+
+        // Resetam semnalul de start
+        XGpio_DiscreteWrite(&startDvision, 1, 0);
+
+        // Pauza intre trimiteri (0.5 secunde) ca sa nu inundam ESP32-ul
+        usleep(500000); 
+    }
+
+    cleanup_platform();
+    return 0;
+}
+
+
+/*
 #include <stdint.h>
 #include <stdio.h>
 #include "platform.h"
@@ -144,4 +328,4 @@ int main()
     cleanup_platform();
 
     return 0;
-}
+}*/

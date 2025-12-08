@@ -70,9 +70,10 @@ os_config:
       permission: read_write
       type: string
       value: ps7_uart_1
-      default: ps7_uart_1
+      default: ps7_uart_0
       options:
       - None
+      - ps7_uart_0
       - ps7_uart_1
       - ps7_coresight_comp_0
       description: stdin peripheral
@@ -81,9 +82,10 @@ os_config:
       permission: read_write
       type: string
       value: ps7_uart_1
-      default: ps7_uart_1
+      default: ps7_uart_0
       options:
       - None
+      - ps7_uart_0
       - ps7_uart_1
       - ps7_coresight_comp_0
       description: stdout peripheral
@@ -248,6 +250,10 @@ drv_info:
     ip_name: ps7_sdio
     path: C:\Xilinx\Vitis\2024.1\data\embeddedsw\XilinxProcessorIPLib\drivers\sdps_v4_3
   ps7_slcr_0: None
+  ps7_uart_0:
+    driver: uartps
+    ip_name: ps7_uart
+    path: C:\Xilinx\Vitis\2024.1\data\embeddedsw\XilinxProcessorIPLib\drivers\uartps_v3_14
   ps7_uart_1:
     driver: uartps
     ip_name: ps7_uart
